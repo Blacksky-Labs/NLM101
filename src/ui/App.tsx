@@ -20,7 +20,6 @@ export function App() {
     }
     if (params.has('hunger')) cfg.hunger.enabled = params.get('hunger') === 'true';
     if (params.has('grid')) cfg.simulation.gridSize = Number(params.get('grid'));
-    if (params.has('tickRate')) cfg.simulation.tickRate = Number(params.get('tickRate'));
     if (params.has('spawn')) cfg.drones.spawnPattern = params.get('spawn') as any;
     if (params.has('hoppers')) cfg.hoppers.count = Number(params.get('hoppers'));
 

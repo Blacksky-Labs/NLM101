@@ -1,6 +1,6 @@
 RewriteEngine On
-RewriteBase /slimeHive/
+RewriteBase /slimehive/slimehive-simulation/
 RewriteRule ^index\.html$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /slimeHive/index.html [L]
+RewriteRule . /slimehive/slimehive-simulation/index.html [L]

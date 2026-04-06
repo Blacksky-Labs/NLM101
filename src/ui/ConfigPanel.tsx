@@ -5,17 +5,21 @@ interface Props {
   config: SimConfig;
   onChange: (partial: Partial<SimConfig>) => void;
   configMode: 'basic' | 'advanced';
+  isMobile?: boolean;
 }
 
 const spinnerCSS = `
   input[type=number]::-webkit-inner-spin-button,
   input[type=number]::-webkit-outer-spin-button {
-    opacity: 1;
-    filter: invert(1);
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type=number] {
+    -moz-appearance: textfield;
   }
 `;
 
-export function ConfigPanel({ config, onChange, configMode }: Props) {
+export function ConfigPanel({ config, onChange, configMode, isMobile }: Props) {
   if (configMode === 'basic') {
     return (
       <div style={{ fontSize: 14 }}>
@@ -32,14 +36,15 @@ export function ConfigPanel({ config, onChange, configMode }: Props) {
           </select>
         </Row>
         <Row label="Drone Count">
-          <NumInput value={config.drones.count} onChange={(v) => onChange({ drones: { ...config.drones, count: v } })} min={1} max={500} />
+          <NumInput mobile={isMobile} value={config.drones.count} onChange={(v) => onChange({ drones: { ...config.drones, count: v } })} min={1} max={500} />
         </Row>
         <Row label="Grid Size">
-          <NumInput value={config.simulation.gridSize} onChange={(v) => onChange({ simulation: { ...config.simulation, gridSize: v } })} min={20} max={500} step={10} />
+          <NumInput mobile={isMobile} value={config.simulation.gridSize} onChange={(v) => onChange({ simulation: { ...config.simulation, gridSize: v } })} min={20} max={500} step={10} />
         </Row>
         <Section
           label="FOOD"
           defaultOpen
+          bg="#0f0f12"
           toggle={config.food.enabled}
           onToggle={(v) => onChange({ food: { ...config.food, enabled: v } })}
         >
@@ -55,13 +60,13 @@ export function ConfigPanel({ config, onChange, configMode }: Props) {
             </select>
           </Row>
           <Row label="Sources">
-            <NumInput value={config.food.sources} onChange={(v) => onChange({ food: { ...config.food, sources: v } })} min={1} max={20} />
+            <NumInput mobile={isMobile} value={config.food.sources} onChange={(v) => onChange({ food: { ...config.food, sources: v } })} min={1} max={20} />
           </Row>
           <Row label="Amount">
-            <NumInput value={config.food.amount} onChange={(v) => onChange({ food: { ...config.food, amount: v } })} min={10} max={1000} step={10} />
+            <NumInput mobile={isMobile} value={config.food.amount} onChange={(v) => onChange({ food: { ...config.food, amount: v } })} min={10} max={1000} step={10} />
           </Row>
           <Row label="Detect Radius">
-            <NumInput value={config.food.detectionRadius} onChange={(v) => onChange({ food: { ...config.food, detectionRadius: v } })} min={5} max={50} />
+            <NumInput mobile={isMobile} value={config.food.detectionRadius} onChange={(v) => onChange({ food: { ...config.food, detectionRadius: v } })} min={5} max={50} />
           </Row>
         </Section>
         <Section
@@ -71,7 +76,7 @@ export function ConfigPanel({ config, onChange, configMode }: Props) {
           onToggle={(v) => onChange({ hoppers: { ...config.hoppers, enabled: v } })}
         >
           <Row label="Count">
-            <NumInput value={config.hoppers.count} onChange={(v) => onChange({ hoppers: { ...config.hoppers, count: v } })} min={0} max={20} />
+            <NumInput mobile={isMobile} value={config.hoppers.count} onChange={(v) => onChange({ hoppers: { ...config.hoppers, count: v } })} min={0} max={20} />
           </Row>
         </Section>
       </div>
@@ -81,7 +86,7 @@ export function ConfigPanel({ config, onChange, configMode }: Props) {
   return (
     <div style={{ fontSize: 14 }}>
       <style>{spinnerCSS}</style>
-      <Section label="SIMULATION" defaultOpen>
+      <Section label="SIMULATION" defaultOpen bg="#0f0f12">
         <Row label="Behavior Mode">
           <select
             value={config.drones.behaviorMode}
@@ -116,48 +121,46 @@ export function ConfigPanel({ config, onChange, configMode }: Props) {
           </select>
         </Row>
         <Row label="Drone Count">
-          <NumInput value={config.drones.count} onChange={(v) => onChange({ drones: { ...config.drones, count: v } })} min={1} max={500} />
-        </Row>
-        <Row label="Tick Rate">
-          <NumInput value={config.simulation.tickRate} onChange={(v) => onChange({ simulation: { ...config.simulation, tickRate: v } })} min={1} max={120} />
+          <NumInput mobile={isMobile} value={config.drones.count} onChange={(v) => onChange({ drones: { ...config.drones, count: v } })} min={1} max={500} />
         </Row>
         <Row label="Grid Size">
-          <NumInput value={config.simulation.gridSize} onChange={(v) => onChange({ simulation: { ...config.simulation, gridSize: v } })} min={20} max={500} step={10} />
+          <NumInput mobile={isMobile} value={config.simulation.gridSize} onChange={(v) => onChange({ simulation: { ...config.simulation, gridSize: v } })} min={20} max={500} step={10} />
         </Row>
       </Section>
 
-      <Section label="PHEROMONES">
+      <Section label="PHEROMONES" bg="#0d0e10">
         <Row label="Decay Rate">
-          <NumInput value={config.pheromones.decayRate} onChange={(v) => onChange({ pheromones: { ...config.pheromones, decayRate: v } })} min={0} max={1} step={0.01} />
+          <NumInput mobile={isMobile} value={config.pheromones.decayRate} onChange={(v) => onChange({ pheromones: { ...config.pheromones, decayRate: v } })} min={0} max={1} step={0.01} />
         </Row>
         <Row label="Deposit">
-          <NumInput value={config.pheromones.depositAmount} onChange={(v) => onChange({ pheromones: { ...config.pheromones, depositAmount: v } })} min={0} max={50} step={0.5} />
+          <NumInput mobile={isMobile} value={config.pheromones.depositAmount} onChange={(v) => onChange({ pheromones: { ...config.pheromones, depositAmount: v } })} min={0} max={50} step={0.5} />
         </Row>
         <Row label="Ghost Deposit">
-          <NumInput value={config.pheromones.ghostDeposit} onChange={(v) => onChange({ pheromones: { ...config.pheromones, ghostDeposit: v } })} min={0} max={10} step={0.1} />
+          <NumInput mobile={isMobile} value={config.pheromones.ghostDeposit} onChange={(v) => onChange({ pheromones: { ...config.pheromones, ghostDeposit: v } })} min={0} max={10} step={0.1} />
         </Row>
       </Section>
 
-      <Section label="BOIDS PARAMS">
+      <Section label="BOIDS PARAMS" bg="#0f0f12">
         <Row label="Separation Dist">
-          <NumInput value={config.behaviorParams.separationDistance} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, separationDistance: v } })} min={1} max={20} />
+          <NumInput mobile={isMobile} value={config.behaviorParams.separationDistance} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, separationDistance: v } })} min={1} max={20} />
         </Row>
         <Row label="Sep Weight">
-          <NumInput value={config.behaviorParams.separationWeight} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, separationWeight: v } })} min={0} max={10} step={0.1} />
+          <NumInput mobile={isMobile} value={config.behaviorParams.separationWeight} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, separationWeight: v } })} min={0} max={10} step={0.1} />
         </Row>
         <Row label="Cohesion Weight">
-          <NumInput value={config.behaviorParams.cohesionWeight} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, cohesionWeight: v } })} min={0} max={10} step={0.1} />
+          <NumInput mobile={isMobile} value={config.behaviorParams.cohesionWeight} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, cohesionWeight: v } })} min={0} max={10} step={0.1} />
         </Row>
         <Row label="Align Weight">
-          <NumInput value={config.behaviorParams.alignmentWeight} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, alignmentWeight: v } })} min={0} max={10} step={0.1} />
+          <NumInput mobile={isMobile} value={config.behaviorParams.alignmentWeight} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, alignmentWeight: v } })} min={0} max={10} step={0.1} />
         </Row>
         <Row label="Neighbor Radius">
-          <NumInput value={config.behaviorParams.neighborRadius} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, neighborRadius: v } })} min={1} max={50} />
+          <NumInput mobile={isMobile} value={config.behaviorParams.neighborRadius} onChange={(v) => onChange({ behaviorParams: { ...config.behaviorParams, neighborRadius: v } })} min={1} max={50} />
         </Row>
       </Section>
 
       <Section
         label="FOOD"
+        bg="#0d0e10"
         toggle={config.food.enabled}
         onToggle={(v) => onChange({ food: { ...config.food, enabled: v } })}
       >
@@ -173,18 +176,19 @@ export function ConfigPanel({ config, onChange, configMode }: Props) {
           </select>
         </Row>
         <Row label="Sources">
-          <NumInput value={config.food.sources} onChange={(v) => onChange({ food: { ...config.food, sources: v } })} min={1} max={20} />
+          <NumInput mobile={isMobile} value={config.food.sources} onChange={(v) => onChange({ food: { ...config.food, sources: v } })} min={1} max={20} />
         </Row>
         <Row label="Amount">
-          <NumInput value={config.food.amount} onChange={(v) => onChange({ food: { ...config.food, amount: v } })} min={10} max={1000} step={10} />
+          <NumInput mobile={isMobile} value={config.food.amount} onChange={(v) => onChange({ food: { ...config.food, amount: v } })} min={10} max={1000} step={10} />
         </Row>
         <Row label="Detect Radius">
-          <NumInput value={config.food.detectionRadius} onChange={(v) => onChange({ food: { ...config.food, detectionRadius: v } })} min={5} max={50} />
+          <NumInput mobile={isMobile} value={config.food.detectionRadius} onChange={(v) => onChange({ food: { ...config.food, detectionRadius: v } })} min={5} max={50} />
         </Row>
       </Section>
 
       <Section
         label="HUNGER"
+        bg="#0f0f12"
         toggle={config.hunger.enabled}
         onToggle={(v) => onChange({ hunger: { ...config.hunger, enabled: v } })}
       >
@@ -200,26 +204,27 @@ export function ConfigPanel({ config, onChange, configMode }: Props) {
           </select>
         </Row>
         <Row label="Decay Interval">
-          <NumInput value={config.hunger.decayInterval} onChange={(v) => onChange({ hunger: { ...config.hunger, decayInterval: v } })} min={1} max={100} />
+          <NumInput mobile={isMobile} value={config.hunger.decayInterval} onChange={(v) => onChange({ hunger: { ...config.hunger, decayInterval: v } })} min={1} max={100} />
         </Row>
         <Row label="Desperate At">
-          <NumInput value={config.hunger.desperateThreshold} onChange={(v) => onChange({ hunger: { ...config.hunger, desperateThreshold: v } })} min={1} max={100} />
+          <NumInput mobile={isMobile} value={config.hunger.desperateThreshold} onChange={(v) => onChange({ hunger: { ...config.hunger, desperateThreshold: v } })} min={1} max={100} />
         </Row>
       </Section>
 
       <Section
         label="HOPPERS"
+        bg="#0d0e10"
         toggle={config.hoppers.enabled}
         onToggle={(v) => onChange({ hoppers: { ...config.hoppers, enabled: v } })}
       >
         <Row label="Count">
-          <NumInput value={config.hoppers.count} onChange={(v) => onChange({ hoppers: { ...config.hoppers, count: v } })} min={0} max={20} />
+          <NumInput mobile={isMobile} value={config.hoppers.count} onChange={(v) => onChange({ hoppers: { ...config.hoppers, count: v } })} min={0} max={20} />
         </Row>
         <Row label="Hop Distance">
-          <NumInput value={config.hoppers.hopDistance} onChange={(v) => onChange({ hoppers: { ...config.hoppers, hopDistance: v } })} min={3} max={40} />
+          <NumInput mobile={isMobile} value={config.hoppers.hopDistance} onChange={(v) => onChange({ hoppers: { ...config.hoppers, hopDistance: v } })} min={3} max={40} />
         </Row>
         <Row label="Cooldown">
-          <NumInput value={config.hoppers.cooldownTicks} onChange={(v) => onChange({ hoppers: { ...config.hoppers, cooldownTicks: v } })} min={1} max={200} />
+          <NumInput mobile={isMobile} value={config.hoppers.cooldownTicks} onChange={(v) => onChange({ hoppers: { ...config.hoppers, cooldownTicks: v } })} min={1} max={200} />
         </Row>
       </Section>
     </div>
@@ -266,17 +271,18 @@ function Toggle({ value, onToggle }: { value: boolean; onToggle: (v: boolean) =>
   );
 }
 
-function Section({ label, defaultOpen = false, toggle, onToggle, children }: {
+function Section({ label, defaultOpen = false, toggle, onToggle, bg, children }: {
   label: string;
   defaultOpen?: boolean;
   toggle?: boolean;
   onToggle?: (v: boolean) => void;
+  bg?: string;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const enabled = toggle === undefined || toggle;
   return (
-    <div style={{ marginBottom: 10, borderBottom: '1px solid #222', paddingBottom: 6 }}>
+    <div style={{ marginBottom: 4, borderBottom: '1px solid #222', paddingBottom: 6, background: bg || 'transparent', padding: bg ? '6px 8px 6px 8px' : '0 0 6px 0', borderRadius: bg ? 3 : 0 }}>
       <div
         onClick={() => setOpen(!open)}
         style={{ color: '#aaa', fontSize: 13, letterSpacing: 1, marginBottom: open ? 4 : 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, userSelect: 'none' }}
@@ -303,31 +309,50 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function NumInput({ value, onChange, min, max, step = 1 }: {
+function NumInput({ value, onChange, min, max, step = 1, mobile }: {
   value: number;
   onChange: (v: number) => void;
   min: number;
   max: number;
   step?: number;
+  mobile?: boolean;
 }) {
+  const clamp = (v: number) => Math.min(max, Math.max(min, Number(v.toFixed(10))));
+  const sz = mobile ? 36 : 26;
   return (
-    <input
-      type="number"
-      value={value}
-      onChange={(e) => {
-        const v = Number(e.target.value);
-        if (!isNaN(v) && v >= min && v <= max) onChange(v);
-      }}
-      min={min}
-      max={max}
-      step={step}
-      style={inputStyle}
-    />
+    <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
+      <button
+        onClick={() => onChange(clamp(value - step))}
+        style={{ ...stepBtnStyle, width: sz, height: sz }}
+        disabled={value <= min}
+      >
+        -
+      </button>
+      <input
+        type="number"
+        value={value}
+        onChange={(e) => {
+          const v = Number(e.target.value);
+          if (!isNaN(v) && v >= min && v <= max) onChange(v);
+        }}
+        min={min}
+        max={max}
+        step={step}
+        style={{ ...numFieldStyle, height: sz }}
+      />
+      <button
+        onClick={() => onChange(clamp(value + step))}
+        style={{ ...stepBtnStyle, width: sz, height: sz }}
+        disabled={value >= max}
+      >
+        +
+      </button>
+    </div>
   );
 }
 
 const baseStyle: React.CSSProperties = {
-  width: 90,
+  width: 104,
   height: 26,
   background: '#111',
   color: '#0f0',
@@ -340,9 +365,29 @@ const baseStyle: React.CSSProperties = {
   boxSizing: 'border-box',
 };
 
-const inputStyle: React.CSSProperties = {
+const numFieldStyle: React.CSSProperties = {
   ...baseStyle,
-  textAlign: 'right',
+  width: 52,
+  textAlign: 'center',
+  borderLeft: 'none',
+  borderRight: 'none',
+};
+
+const stepBtnStyle: React.CSSProperties = {
+  width: 26,
+  height: 26,
+  background: '#1a1a1a',
+  color: '#0af',
+  border: '1px solid #333',
+  fontFamily: 'monospace',
+  fontSize: 15,
+  fontWeight: 'bold',
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: 0,
+  lineHeight: 1,
 };
 
 const selectStyle: React.CSSProperties = {

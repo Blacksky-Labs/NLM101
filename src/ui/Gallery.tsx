@@ -1,37 +1,46 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SimConfig } from '../simulation/config';
+import { DEMO_PRESETS } from '../simulation/demos';
 import { listSims, getSim, deleteSim, updateSim } from '../storage/db';
 import type { SimulationMeta } from '../storage/db';
+import { useIsMobile } from './useIsMobile';
 
 interface Props {
   onReplay: (config: SimConfig, snapshot: any, checkpoints?: any[], simId?: string) => void;
-  onEdit: (config: SimConfig) => void;
+  onStartDemo?: (config: SimConfig) => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
 }
 
-export function Gallery({ onReplay, onEdit }: Props) {
+export function Gallery({ onReplay, onStartDemo, searchQuery: externalSearch, onSearchChange }: Props) {
   const [sims, setSims] = useState<SimulationMeta[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  // Search & filter state
-  const [searchQuery, setSearchQuery] = useState('');
+  // Search & filter state — use external if provided
+  const [internalSearch, setInternalSearch] = useState('');
+  const searchQuery = externalSearch ?? internalSearch;
+  const setSearchQuery = onSearchChange ?? setInternalSearch;
   const [activeMode, setActiveMode] = useState<string | null>(null);
   const [activeTag, setActiveTag] = useState<string | null>(null);
 
   // Delete confirmation state
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  // Mobile detection
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 640);
+  // Demos section collapse — auto-expanded when no saved sims
+  const [demosCollapsed, setDemosCollapsed] = useState<boolean | null>(null);
+
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     listSims().then(setSims);
   }, []);
 
+  // Set initial demos collapsed state once sims are loaded
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 640);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+    if (demosCollapsed === null) {
+      setDemosCollapsed(sims.length > 0);
+    }
+  }, [sims, demosCollapsed]);
 
   // Derived filter data
   const allModes = useMemo(() => [...new Set(sims.map(s => s.stats.mode))].sort(), [sims]);
@@ -94,28 +103,104 @@ export function Gallery({ onReplay, onEdit }: Props) {
     }
   };
 
+  const demosSection = onStartDemo && (
+    <div style={{ marginBottom: 16 }}>
+      <div
+        onClick={() => setDemosCollapsed(!demosCollapsed)}
+        style={{
+          color: '#0f0',
+          fontSize: 13,
+          letterSpacing: 1,
+          marginBottom: demosCollapsed ? 0 : 12,
+          cursor: 'pointer',
+          userSelect: 'none',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+        }}
+      >
+        <span style={{ fontSize: 10, display: 'inline-block', transform: demosCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
+          &#x25BC;
+        </span>
+        DEMOS ({DEMO_PRESETS.length})
+      </div>
+      {!demosCollapsed && (
+        <div style={isMobile ? mobileGridStyle : gridStyle}>
+          {DEMO_PRESETS.map(demo => (
+            <div
+              key={demo.id}
+              onClick={() => onStartDemo(demo.config)}
+              style={{
+                ...cardStyle,
+                borderColor: '#0f0',
+                ...(isMobile ? {} : { minWidth: 160, maxWidth: 160 }),
+              }}
+            >
+              {/* Placeholder icon area */}
+              <div style={{
+                width: '100%',
+                aspectRatio: '1',
+                background: '#030a03',
+                borderBottom: '1px solid #0f0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 32,
+                color: '#0f0',
+              }}>
+                {demo.id === 'demo-boids' ? '◊' : demo.id === 'demo-queen' ? '♛' : '✦'}
+              </div>
+              <div style={{ padding: 8 }}>
+                <div style={{ fontSize: 14, color: '#0f0', marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {demo.name}
+                </div>
+                <div style={{ fontSize: 11, color: '#999', lineHeight: 1.5, marginBottom: 6 }}>
+                  {demo.description}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                  {demo.tags.map(tag => (
+                    <span key={tag} style={{ fontSize: 10, color: '#0f0', background: '#0a1a0a', padding: '1px 4px', border: '1px solid #0f03' }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
   if (sims.length === 0) {
     return (
-      <div style={{ textAlign: 'center', color: '#777', fontSize: 15, padding: '24px 0' }}>
-        No saved simulations yet. Run a simulation and save it to see it here.
+      <div>
+        {demosSection}
+        <div style={{ textAlign: 'center', color: '#777', fontSize: 15, padding: '24px 0' }}>
+          No saved simulations yet. Run a simulation and save it to see it here.
+        </div>
       </div>
     );
   }
 
   return (
     <div>
+      {demosSection}
+
       <div style={{ color: '#aaa', fontSize: 13, letterSpacing: 1, marginBottom: 12 }}>
         SAVED SIMULATIONS ({filteredSims.length}/{sims.length})
       </div>
 
       {/* Search & Filter Bar */}
       <div style={{ marginBottom: 12 }}>
-        <input
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          placeholder="Search name, description, tags..."
-          style={{ ...searchInputStyle }}
-        />
+        {!onSearchChange && (
+          <input
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search name, description, tags..."
+            style={{ ...searchInputStyle }}
+          />
+        )}
         {(allModes.length > 1 || allTags.length > 0) && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
             {allModes.length > 1 && allModes.map(mode => (
@@ -148,7 +233,7 @@ export function Gallery({ onReplay, onEdit }: Props) {
         )}
       </div>
 
-      <div style={gridStyle}>
+      <div style={isMobile ? mobileGridStyle : gridStyle}>
         {filteredSims.map(sim => {
           const isExpanded = expanded === sim.id;
           return (
@@ -156,9 +241,13 @@ export function Gallery({ onReplay, onEdit }: Props) {
               key={sim.id}
               style={{
                 ...cardStyle,
-                minWidth: isExpanded ? 320 : 160,
-                maxWidth: isExpanded ? 320 : 160,
-                transition: 'min-width 0.25s ease, max-width 0.25s ease',
+                ...(isMobile
+                  ? {}
+                  : {
+                      minWidth: isExpanded ? 320 : 160,
+                      maxWidth: isExpanded ? 320 : 160,
+                      transition: 'min-width 0.25s ease, max-width 0.25s ease',
+                    }),
               }}
               onClick={() => handleCardClick(sim)}
             >
@@ -243,7 +332,6 @@ export function Gallery({ onReplay, onEdit }: Props) {
                       <div>QUEEN FOOD: {sim.stats.queenFood.toFixed(1)}</div>
                       <div>TRIPS: {sim.stats.tripsCompleted}</div>
                       <div>GRID: {sim.stats.gridSize}</div>
-                      <div>TICK RATE: {sim.config.simulation.tickRate}</div>
                       <div>FOOD: {sim.config.food.enabled ? `${sim.config.food.sources} sources` : 'OFF'}</div>
                       <div>HUNGER: {sim.config.hunger.enabled ? sim.config.hunger.deathMode : 'OFF'}</div>
                     </div>
@@ -279,13 +367,7 @@ export function Gallery({ onReplay, onEdit }: Props) {
                       >
                         REPLAY
                       </button>
-                      <button
-                        onClick={() => onEdit(sim.config)}
-                        style={{ ...btnBase, color: '#0af', borderColor: '#0af', flex: 1 }}
-                      >
-                        EDIT
-                      </button>
-                      <button
+<button
                         onClick={() => setConfirmDeleteId(sim.id)}
                         style={{ ...btnBase, color: '#f44', borderColor: '#f44', flex: 1, fontSize: 15 }}
                       >
@@ -309,13 +391,17 @@ const gridStyle: React.CSSProperties = {
   gap: 12,
 };
 
+const mobileGridStyle: React.CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, 1fr)',
+  gap: 8,
+};
+
 const cardStyle: React.CSSProperties = {
   background: '#0a0a0a',
   border: '1px solid #333',
   cursor: 'pointer',
   overflow: 'hidden',
-  minWidth: 160,
-  maxWidth: 160,
 };
 
 const searchInputStyle: React.CSSProperties = {

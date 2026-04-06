@@ -6,6 +6,7 @@
  *   { type: 'restore', config: SimConfig, snapshot: SimSnapshot }
  *   { type: 'stop' }
  *   { type: 'config', partial: Partial<SimConfig> }
+ *   { type: 'speed', speed: number }
  *   { type: 'getCheckpoints' }
  *
  * Messages OUT:
@@ -22,11 +23,14 @@ const MAX_CHECKPOINTS = 200;
 let sim: Simulation | null = null;
 let intervalId: ReturnType<typeof setInterval> | null = null;
 let checkpoints: Checkpoint[] = [];
+let speedMultiplier = 1;
+let currentConfig: SimConfig | null = null;
 
 function startTickLoop(config: SimConfig) {
-  const tickMs = 1000 / config.simulation.tickRate;
+  const effectiveRate = config.simulation.tickRate * speedMultiplier;
+  const tickMs = 1000 / effectiveRate;
   let frameCounter = 0;
-  const ticksPerFrame = Math.max(1, Math.floor(config.simulation.tickRate / 30));
+  const ticksPerFrame = Math.max(1, Math.floor(effectiveRate / 30));
 
   if (intervalId !== null) clearInterval(intervalId);
 
@@ -71,6 +75,8 @@ self.onmessage = (e: MessageEvent) => {
     sim = new Simulation(config);
     sim.init();
     checkpoints = [];
+    speedMultiplier = 1;
+    currentConfig = config;
     startTickLoop(config);
   }
 
@@ -80,7 +86,14 @@ self.onmessage = (e: MessageEvent) => {
     sim = new Simulation(config);
     sim.restoreFromSnapshot(snapshot);
     checkpoints = [];
+    speedMultiplier = 1;
+    currentConfig = config;
     startTickLoop(config);
+  }
+
+  if (msg.type === 'speed') {
+    speedMultiplier = msg.speed;
+    if (currentConfig && sim) startTickLoop(currentConfig);
   }
 
   if (msg.type === 'stop') {

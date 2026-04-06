@@ -84,6 +84,49 @@ export async function deleteSim(id: string): Promise<void> {
 
 export type SimUpdateFields = Partial<Pick<SimulationMeta, 'name' | 'description' | 'tags' | 'thumbnail' | 'visibility'>>;
 
+export interface SimOverwriteFields {
+  snapshot: SimSnapshot;
+  config: SimConfig;
+  checkpoints?: Checkpoint[];
+  thumbnail: string;
+}
+
+export async function overwriteSim(id: string, fields: SimOverwriteFields & SimUpdateFields): Promise<void> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const txn = db.transaction(STORE_NAME, 'readwrite');
+    const store = txn.objectStore(STORE_NAME);
+    const getReq = store.get(id);
+    getReq.onsuccess = () => {
+      const existing = getReq.result as SavedSimulation | undefined;
+      if (!existing) {
+        reject(new Error(`Simulation ${id} not found`));
+        return;
+      }
+      const snap = fields.snapshot;
+      const updated: SavedSimulation = {
+        ...existing,
+        ...fields,
+        timestamp: Date.now(),
+        checkpointCount: fields.checkpoints?.length ?? 0,
+        stats: {
+          tick: snap.tick,
+          droneCount: Object.keys(snap.drones).length,
+          queenFood: snap.queenFood,
+          tripsCompleted: snap.tripsCompleted,
+          gridSize: snap.gridSize,
+          mode: snap.mode,
+          deadDroneCount: Object.keys(snap.deadDrones).length,
+        },
+      };
+      store.put(updated);
+    };
+    getReq.onerror = () => reject(getReq.error);
+    txn.oncomplete = () => resolve();
+    txn.onerror = () => reject(txn.error);
+  });
+}
+
 export async function updateSim(id: string, updates: SimUpdateFields): Promise<void> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
